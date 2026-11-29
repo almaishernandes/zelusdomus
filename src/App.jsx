@@ -3317,6 +3317,20 @@ function CadastroServidorForm({ onBack, onSaved, editData, communities = [], ini
           </div>
         </div>
         
+        {/* Função que exerce — marque quantas funções a pessoa acumula; o
+            cadastro continua o mesmo e aparece em todas as listas marcadas */}
+        <div style={{ background: 'linear-gradient(to right, #ede9fe, #ddd6fe)', padding: '0.5rem 1rem', border: '1px solid var(--border)', borderTop: 'none', marginBottom: '0' }}>
+          <div style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap', alignItems: 'center' }}>
+            <span style={{ color: '#5b21b6', fontWeight: 600, fontSize: '0.82rem' }}>Função que exerce:</span>
+            {Object.entries(TYPE_LABELS).map(([k, label]) => (
+              <label key={k} style={{ display: 'flex', alignItems: 'center', gap: '0.3rem', fontSize: '0.85rem', color: '#4c1d95', cursor: 'pointer' }}>
+                <input type="checkbox" checked={!!tipos[k]} onChange={e => setTipos(prev => ({ ...prev, [k]: e.target.checked }))} />
+                {label}
+              </label>
+            ))}
+          </div>
+        </div>
+
         {/* Row 2: Residência */}
         <div style={{ background: 'linear-gradient(to right, #f0fdf4, #dcfce7)', padding: '0.5rem 1rem', border: '1px solid var(--border)', borderTop: 'none', marginBottom: '0' }}>
           <div style={{ display: 'flex', gap: '0.6rem', alignItems: 'center', flexWrap: 'wrap' }}>
