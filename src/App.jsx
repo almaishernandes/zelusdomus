@@ -3256,7 +3256,7 @@ function CadastroServidorForm({ onBack, onSaved, editData, communities = [], ini
           <div style={{ position: 'relative' }}>
             <button type="button" onClick={() => setTransferOpen(o => !o)} disabled={saving}
               className="btn-primary" style={{ backgroundColor: '#7c3aed' }}>
-              Transferência para outro cadastro ▾
+              Incluir função ▾
             </button>
             {transferOpen && (
               <div style={{ position: 'absolute', top: '100%', right: 0, zIndex: 60, background: '#fff',
@@ -3266,9 +3266,10 @@ function CadastroServidorForm({ onBack, onSaved, editData, communities = [], ini
                   <button key={k} type="button"
                     onClick={async () => {
                       setTransferOpen(false);
-                      if (!window.confirm(`Transferir ${form.nome || 'este servidor'} para ${label}?\nTodos os dados do cadastro serão mantidos na nova função.`)) return;
-                      setTipos({ coroinha: false, acolito: false, monitor: false, cerimoniario: false, coordenador: false, [k]: true });
-                      await handleSalvar([k]);
+                      if (!window.confirm(`Incluir ${form.nome || 'este servidor'} também como ${label}?\nO mesmo cadastro passa a aparecer em todas as funções já atribuídas.`)) return;
+                      const novosTipos = { ...tipos, [k]: true };
+                      setTipos(novosTipos);
+                      await handleSalvar(Object.entries(novosTipos).filter(([, v]) => v).map(([t]) => t));
                     }}
                     style={{ display: 'block', width: '100%', textAlign: 'left', padding: '0.5rem 1rem',
                       background: 'none', border: 'none', cursor: 'pointer', fontSize: '0.88rem', fontWeight: 600, color: '#334155' }}
