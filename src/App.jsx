@@ -3092,26 +3092,56 @@ function CadastroServidorForm({ onBack, onSaved, editData, communities = [], ini
   // (usando um client separado para não substituir a sessão do coordenador).
   // Coroinha/Acólito: Altar@cadastro. Monitor/Cerimoniário/Coordenador:
   // PrimeiroNome@cadastro — e Coordenador grava em coordenador_profiles
-  // (acesso total) em vez de servidor_profiles.
+  // (acesso total) em vez de servidor_profiles. Quando a pessoa acumula
+  // funções (ex: já era monitor e passa a ser também coordenadora), o
+  // mesmo cadastro/login é migrado para o perfil de maior hierarquia.
+  // Hierarquia de funções (menor → maior). Quando a pessoa acumula várias
+  // funções sob o mesmo cadastro, o login/perfil dela segue sempre a de
+  // maior nível — se antes ela só era monitor e agora também virou
+  // coordenadora, o perfil é migrado de servidor_profiles para
+  // coordenador_profiles automaticamente, mantendo o mesmo cadastro/e-mail.
+  const HIERARQUIA_FUNCOES = ['coroinha', 'acolito', 'monitor', 'cerimoniario', 'coordenador'];
+  const funcaoMaisAlta = (tiposSelecionados) => tiposSelecionados.reduce((maior, t) =>
+    HIERARQUIA_FUNCOES.indexOf(t) > HIERARQUIA_FUNCOES.indexOf(maior) ? t : maior, tiposSelecionados[0]);
+
   const provisionarAcessoServidor = async (tiposSelecionados = []) => {
     const email = form.email.trim();
     const cadastro = form.cadastro.trim();
     if (!email || !cadastro) return;
     try {
       const NIVEL_AMPLO = ['monitor', 'cerimoniario', 'coordenador'];
-      const ehCoordenadorNovo = tiposSelecionados.includes('coordenador');
-      const ehAmplo = tiposSelecionados.some(t => NIVEL_AMPLO.includes(t));
+      const funcaoTopo = funcaoMaisAlta(tiposSelecionados);
+      const ehCoordenadorNovo = funcaoTopo === 'coordenador';
+      const ehAmplo = NIVEL_AMPLO.includes(funcaoTopo);
       const primeiroNome = form.nome.trim().split(/\s+/)[0] || '';
       const senhaTemp = ehAmplo ? `${primeiroNome}@${cadastro}` : `Altar@${cadastro}`;
       const tabelaPerfil = ehCoordenadorNovo ? 'coordenador_profiles' : 'servidor_profiles';
+      const outraTabela = ehCoordenadorNovo ? 'servidor_profiles' : 'coordenador_profiles';
 
-      const { data: existente, error: checkErr } = await supabase
-        .from(tabelaPerfil).select('id').eq('numero_cadastro', cadastro).maybeSingle();
-      if (checkErr) throw checkErr;
+      const [{ data: existenteCorreta, error: errCorreta }, { data: existenteOutra, error: errOutra }] = await Promise.all([
+        supabase.from(tabelaPerfil).select('id').eq('numero_cadastro', cadastro).maybeSingle(),
+        supabase.from(outraTabela).select('id, email, full_name').eq('numero_cadastro', cadastro).maybeSingle()
+      ]);
+      if (errCorreta) throw errCorreta;
+      if (errOutra) throw errOutra;
 
-      if (existente) {
-        const { error: updErr } = await supabase.from(tabelaPerfil).update({ email }).eq('id', existente.id);
+      if (existenteCorreta) {
+        // Perfil já está na tabela certa para o nível de função atual — só atualiza o e-mail.
+        const { error: updErr } = await supabase.from(tabelaPerfil).update({ email }).eq('id', existenteCorreta.id);
         if (updErr) console.error('Erro ao atualizar e-mail do perfil:', updErr);
+        return;
+      }
+
+      if (existenteOutra) {
+        // Migra o perfil para a tabela do nível mais alto, mantendo o mesmo
+        // id de login (mesma conta/senha) e o mesmo cadastro.
+        const payloadMigrado = ehCoordenadorNovo
+          ? { id: existenteOutra.id, numero_cadastro: cadastro, full_name: form.nome.trim(), email, perfil: 'coordenador' }
+          : { id: existenteOutra.id, numero_cadastro: cadastro, full_name: form.nome.trim(), email, perfil: 'servidor' };
+        const { error: insErr } = await supabase.from(tabelaPerfil).insert(payloadMigrado);
+        if (insErr) { alert('Erro ao migrar o perfil para o novo nível de acesso: ' + insErr.message); return; }
+        const { error: delErr } = await supabase.from(outraTabela).delete().eq('id', existenteOutra.id);
+        if (delErr) console.error('Perfil migrado, mas houve erro ao remover o registro antigo:', delErr);
         return;
       }
 
