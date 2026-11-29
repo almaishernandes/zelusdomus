@@ -3262,7 +3262,7 @@ function CadastroServidorForm({ onBack, onSaved, editData, communities = [], ini
               <div style={{ position: 'absolute', top: '100%', right: 0, zIndex: 60, background: '#fff',
                 border: '1px solid #cbd5e1', borderRadius: 6, boxShadow: '0 8px 24px rgba(0,0,0,0.18)',
                 minWidth: '220px', overflow: 'hidden', marginTop: '0.2rem' }}>
-                {[['coroinha', 'Coroinha'], ['acolito', 'Acólito'], ['monitor', 'Monitor']].map(([k, label]) => (
+                {[['coroinha', 'Coroinha'], ['acolito', 'Acólito'], ['monitor', 'Monitor'], ['cerimoniario', 'Cerimoniário'], ['coordenador', 'Coordenador']].map(([k, label]) => (
                   <button key={k} type="button"
                     onClick={async () => {
                       setTransferOpen(false);
