@@ -1559,7 +1559,7 @@ function AgendaServidor({ servers, communities, isMobile, restrictCadastro }) {
   const [mesPreviewIdx, setMesPreviewIdx] = useState(0);
   useEffect(() => { if (mostrarPreview) setMesPreviewIdx(0); }, [mostrarPreview]);
   // Servidor (não-coordenador) só pode ver a própria agenda — nada de escolher outro cadastro
-  const servers2 = restrictCadastro ? servers.filter(s => s.cadastro === restrictCadastro) : servers;
+  const servers2 = restrictCadastro ? servers.filter(s => String(s.cadastro || '').trim() === String(restrictCadastro).trim()) : servers;
   useEffect(() => {
     if (restrictCadastro && servers2.length > 0) setId(String(servers2[0].id));
     // eslint-disable-next-line react-hooks/exhaustive-deps
