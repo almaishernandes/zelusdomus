@@ -11,6 +11,22 @@ const TIPOS = [
 const TYPE_LABEL = { coroinha: 'Coroinha', acolito: 'Acólito', monitor: 'Monitor', cerimoniario: 'Cerimoniário', coordenador: 'Coordenador' };
 const MESES = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
 
+const openMap = (addr) => {
+  if (addr && addr !== '-') window.open(`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(addr)}`, '_blank');
+};
+
+const AddressLink = ({ address }) => {
+  if (!address || address === '-') return <span>-</span>;
+  return (
+    <a href="#" onClick={e => { e.preventDefault(); openMap(address); }} title="Ver no Google Maps"
+      style={{ color: '#2563eb', textDecoration: 'none' }}
+      onMouseOver={e => e.currentTarget.style.textDecoration = 'underline'}
+      onMouseOut={e => e.currentTarget.style.textDecoration = 'none'}>
+      📍 {address}
+    </a>
+  );
+};
+
 const comunidadesAtua = (s) => {
   try { return JSON.parse(s.community_atua || '[]'); } catch { return []; }
 };
@@ -294,25 +310,84 @@ export function RelatoriosModule({ servers = [], communities = [], setHeaderExtr
               {communities.length === 0 && <p style={{ textAlign: 'center', color: '#94a3b8', padding: '0.9rem' }}>Nenhuma comunidade cadastrada.</p>}
             </div>
           ) : (
-          <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.85rem' }}>
+          <div style={{ overflowX: 'auto' }}>
+          <table className="data-table" style={{ width: '100%' }}>
             <thead>
               <tr>
-                <th style={th}>Nome</th>
-                <th style={th}>Horário de Missa</th>
+                <th style={{ width: '220px', minWidth: '200px' }}>Nome</th>
+                <th style={{ minWidth: '130px' }}>Evento</th>
+                <th style={{ minWidth: '100px', textAlign: 'center' }}>Frequência</th>
+                {DOW_ORDER.map(d => <th key={d} style={{ textAlign: 'center' }}>{d}</th>)}
               </tr>
             </thead>
             <tbody>
-              {communities.slice().sort((a, b) => (a.name || '').localeCompare(b.name || '')).map((c, i) => (
-                <tr key={c.id} style={{ background: i % 2 === 0 ? '#ffffff' : '#f8fafc' }}>
-                  <td style={{ ...td, color: '#1e293b', fontWeight: 600 }}>{c.name}</td>
-                  <td style={td}>{horariosMissa(c.mass_schedules)}</td>
-                </tr>
-              ))}
+              {communities.slice().sort((a, b) => (a.name || '').localeCompare(b.name || '')).map((item, itemIdx) => {
+                const comunidadeBg = itemIdx % 2 === 0
+                  ? { row: '#bfdbfe', border: '#3b82f6', name: '#1e3a8a' }
+                  : { row: '#86efac', border: '#16a34a', name: '#14532d' };
+                const schedules = item.mass_schedules || {};
+                const getHorarios = (ev) => schedules[ev]?.horarios || (typeof schedules[ev] === 'object' && !Array.isArray(schedules[ev]) ? schedules[ev] : {});
+                const EVENT_PRIORITY = { 'Missa': 0, 'Celebração': 1 };
+                const eventNames = Object.keys(schedules).sort((a, b) => {
+                  const pa = EVENT_PRIORITY[a] ?? 2;
+                  const pb = EVENT_PRIORITY[b] ?? 2;
+                  if (pa !== pb) return pa - pb;
+                  const earliest = (ev) => {
+                    const times = Object.values(getHorarios(ev)).filter(t => t && typeof t === 'string' && t !== '-');
+                    return times.length ? times.sort()[0] : '99:99';
+                  };
+                  return earliest(a).localeCompare(earliest(b));
+                });
+                if (eventNames.length === 0) {
+                  return (
+                    <tr key={item.id} style={{ background: comunidadeBg.row }}>
+                      <td style={{ fontWeight: 700, verticalAlign: 'middle', whiteSpace: 'nowrap', color: comunidadeBg.name }}>
+                        <div>{item.name}</div>
+                        <div style={{ fontWeight: 400, fontSize: '0.78rem', color: 'var(--text-muted)', marginTop: '2px' }}>
+                          <AddressLink address={item.address} />
+                          {item.cep ? ` — ${item.cep.replace(/^(\d{2})(\d{3})(\d{3})$/, '$1.$2-$3')}` : ''}
+                        </div>
+                      </td>
+                      <td colSpan={9} style={{ color: 'var(--text-muted)', textAlign: 'center' }}>Sem programação cadastrada</td>
+                    </tr>
+                  );
+                }
+                return eventNames.map((evNome, evIdx) => (
+                  <tr key={`${item.id}-${evIdx}`} style={{ background: comunidadeBg.row }}>
+                    {evIdx === 0 && (
+                      <td rowSpan={eventNames.length} style={{ fontWeight: 700, verticalAlign: 'middle', whiteSpace: 'nowrap', color: comunidadeBg.name }}>
+                        <div>{item.name}</div>
+                        <div style={{ fontWeight: 400, fontSize: '0.78rem', color: 'var(--text-muted)', marginTop: '2px' }}>
+                          <AddressLink address={item.address} />
+                          {item.cep ? ` — ${item.cep.replace(/^(\d{2})(\d{3})(\d{3})$/, '$1.$2-$3')}` : ''}
+                        </div>
+                      </td>
+                    )}
+                    <td style={{ fontWeight: 500, color: comunidadeBg.name }}>{evNome}</td>
+                    <td style={{ textAlign: 'center', whiteSpace: 'nowrap' }}>
+                      {(() => {
+                        const FREQ_ORDER = ['1ª', '2ª', '3ª', '4ª', '5ª'];
+                        const freq = (schedules[evNome]?.frequencia || []).slice().sort((a, b) => FREQ_ORDER.indexOf(a) - FREQ_ORDER.indexOf(b));
+                        if (!freq.length) return <span style={{ color: 'var(--text-muted)', fontSize: '0.8rem' }}>-</span>;
+                        return freq.map(f => (
+                          <span key={f} style={{ display: 'inline-block', margin: '1px 2px', padding: '1px 5px', borderRadius: '4px', fontSize: '0.75rem', fontWeight: 700, background: comunidadeBg.border, color: '#fff' }}>{f}</span>
+                        ));
+                      })()}
+                    </td>
+                    {DOW_ORDER.map(d => (
+                      <td key={d} style={{ textAlign: 'center', color: 'var(--text-muted)', fontSize: '0.85rem' }}>
+                        {getHorarios(evNome)[d] || '-'}
+                      </td>
+                    ))}
+                  </tr>
+                ));
+              })}
               {communities.length === 0 && (
-                <tr><td colSpan={2} style={{ padding: '0.9rem', textAlign: 'center', color: '#94a3b8' }}>Nenhuma comunidade cadastrada.</td></tr>
+                <tr><td colSpan={10} style={{ padding: '0.9rem', textAlign: 'center', color: '#94a3b8' }}>Nenhuma comunidade cadastrada.</td></tr>
               )}
             </tbody>
           </table>
+          </div>
           )}
         </div>
         </div>
