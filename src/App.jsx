@@ -3162,12 +3162,15 @@ function CadastroServidorForm({ onBack, onSaved, editData, communities = [], ini
     const email = form.email.trim() || gerarEmailFicticio(form.nome, cadastro);
     if (!email || !cadastro) return;
     try {
-      const NIVEL_AMPLO = ['monitor', 'cerimoniario', 'coordenador'];
       const funcaoTopo = funcaoMaisAlta(tiposSelecionados);
       const ehCoordenadorNovo = funcaoTopo === 'coordenador';
-      const ehAmplo = NIVEL_AMPLO.includes(funcaoTopo);
-      const primeiroNome = form.nome.trim().split(/\s+/)[0] || '';
-      const senhaTemp = ehAmplo ? `${primeiroNome}@${cadastro}` : `Altar@${cadastro}`;
+      const primeiroNomeBruto = form.nome.trim().split(/\s+/)[0] || '';
+      const primeiroNomeCapitalizado = primeiroNomeBruto
+        ? primeiroNomeBruto.charAt(0).toUpperCase() + primeiroNomeBruto.slice(1).toLowerCase()
+        : '';
+      // Senha temporária padrão para todos: Altar@Nome(capitalizado)+cadastro,
+      // ex.: Mariana, cadastro 03 → Altar@Mariana03
+      const senhaTemp = `Altar@${primeiroNomeCapitalizado}${cadastro}`;
       const tabelaPerfil = ehCoordenadorNovo ? 'coordenador_profiles' : 'servidor_profiles';
       const outraTabela = ehCoordenadorNovo ? 'servidor_profiles' : 'coordenador_profiles';
 
