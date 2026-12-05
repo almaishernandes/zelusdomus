@@ -68,7 +68,7 @@ const MENU_COLORS = {
   'Reunião da Equipe':      { bg: '#ca8a04', color: '#ffffff', spanColor: '#fef9c3' },
   'Livro Caixa':            { bg: '#16a34a', color: '#ffffff', spanColor: '#dcfce7' },
   'Relatórios':             { bg: '#0f766e', color: '#ffffff', spanColor: '#ccfbf1' },
-  'Formação e Estudos':     { bg: '#0891b2', color: '#ffffff', spanColor: '#cffafe' },
+  'Formações':     { bg: '#0891b2', color: '#ffffff', spanColor: '#cffafe' },
   'Reuniões':               { bg: '#9333ea', color: '#ffffff', spanColor: '#f3e8ff' },
   'Mensagens':              { bg: '#db2777', color: '#ffffff', spanColor: '#fce7f3' },
   'Ajuda':                  { bg: '#d4af37', color: '#1e293b', spanColor: '#fef3c7' },
@@ -81,7 +81,7 @@ const MOBILE_TABS = [
   { key: 'agenda',     label: 'Agenda',     icon: CalendarDays,   items: ['Agenda', 'Calendário', 'Reuniões'] },
   { key: 'mensagens',  label: 'Mensagem',   icon: Mail,           items: ['Mensagens'] },
   { key: 'cadastros',  label: 'Cadastros',  icon: Users,          items: ['Coroinhas', 'Acolitos', 'Monitores', 'Cerimoniários', 'Coordenadores', 'Comunidades'] },
-  { key: 'formacao',   label: 'Formação',   icon: BookOpen,       items: ['Formação Cadastro', 'Formação e Estudos'] },
+  { key: 'formacao',   label: 'Formação',   icon: BookOpen,       items: ['Formação Cadastro', 'Formações'] },
   { key: 'relatorios', label: 'Relatórios', icon: ClipboardList,  items: ['Reunião da Equipe', 'Livro Caixa', 'Relatórios'], coordenadorOnly: true },
 ];
 
@@ -215,7 +215,7 @@ function AppContent() {
   // (crítico em conexões móveis mais lentas).
   useEffect(() => { if (eAutenticado) fetchAll(); }, [eAutenticado, fetchAll]);
 
-  // Celular: acesso restrito a Agenda / Calendário / Formação e Estudos,
+  // Celular: acesso restrito a Agenda / Calendário / Formações,
   // mesmo para coordenadores (o acesso completo é sempre pelo desktop).
   useEffect(() => {
     const mq = window.matchMedia('(max-width: 768px)');
@@ -224,7 +224,7 @@ function AppContent() {
     return () => mq.removeEventListener('change', handler);
   }, []);
 
-  const MENUS_PERMITIDOS_MOBILE = ['Agenda', 'Calendário', 'Formação e Estudos', 'Reuniões', 'Mensagens', 'Ajuda'];
+  const MENUS_PERMITIDOS_MOBILE = ['Agenda', 'Calendário', 'Formações', 'Reuniões', 'Mensagens', 'Ajuda'];
 
   // Coroinha/Acólito (nível restrito) começam direto na Agenda —
   // o activeMenu inicial ('Coroinhas') é uma tela de coordenador e não deve
@@ -349,26 +349,27 @@ function AppContent() {
     { name: 'Agenda',                 icon: CalendarDays },
     { name: 'Calendário',             icon: CalendarDays },
     { name: 'Formação Cadastro',      icon: BookOpen },
-    { name: 'Formação e Estudos',     icon: BookOpen },
+    { name: 'Formações',     icon: BookOpen },
     { name: 'Reunião da Equipe',      icon: FileText },
     { name: 'Reuniões',        icon: CalendarDays },
     { name: 'Mensagens',     icon: Mail },
-    { name: 'Livro Caixa',            icon: Wallet },
-    { name: 'Relatórios',             icon: ClipboardList }
+    { name: 'Relatórios',             icon: ClipboardList },
+    { name: 'Livro Caixa',            icon: Wallet }
   ];
+  // Itens exclusivos do coordenador (gestão): no menu lateral desktop ficam
+  // separados por um divisor dos itens que todo usuário acessa (Agenda,
+  // Calendário, Formações, Reuniões, Mensagens).
+  const MENU_GRUPO_GESTAO = ['Coroinhas', 'Acolitos', 'Monitores', 'Cerimoniários', 'Coordenadores', 'Comunidades', 'Formação Cadastro', 'Reunião da Equipe', 'Relatórios', 'Livro Caixa'];
   const menuOptionsRestrito = [
     { name: 'Agenda',                 icon: CalendarDays },
     { name: 'Calendário',             icon: CalendarDays },
-    { name: 'Formação e Estudos',     icon: BookOpen },
+    { name: 'Formações',     icon: BookOpen },
     { name: 'Reuniões',        icon: CalendarDays },
     { name: 'Mensagens',     icon: Mail }
   ];
 
-  // Mensagens é a caixa de entrada de um servidor (busca por
-  // numero_cadastro); coordenador não tem numero_cadastro próprio, então não
-  // participa como destinatário — só envia, pelas telas de Cadastro.
   const menuOptions = ehCoordenador
-    ? menuOptionsCompleto.filter(m => !['Mensagens', 'Reuniões'].includes(m.name))
+    ? menuOptionsCompleto
     : menuOptionsRestrito;
 
   // Abas do rodapé (mobile): mesmas permissões de menuOptions, só reorganizadas
@@ -439,7 +440,7 @@ function AppContent() {
         return <LivroCaixaModule setHeaderExtra={setHeaderExtra} isMobile={isMobile} />;
       case 'Relatórios':
         return <RelatoriosModule servers={dbServers} communities={dbCommunities} setHeaderExtra={setHeaderExtra} isMobile={isMobile} />;
-      case 'Formação e Estudos':
+      case 'Formações':
         return <FormacaoModule isMobile={isMobile} />;
       case 'Mensagens':
         return <CaixaMensagensModule numeroCadastro={perfil?.numero_cadastro} />;
@@ -631,36 +632,49 @@ function AppContent() {
         <div className="app-layout">
           <aside className="sidebar">
             <ul className="menu-list" style={{ padding: 0 }}>
-              {menuOptions.map(option => {
-                const Icon = option.icon;
-                const menuColor = MENU_COLORS[option.name];
-                const isActive = activeMenu === option.name;
+              {(() => {
+                const grupoGestao = menuOptions.filter(o => MENU_GRUPO_GESTAO.includes(o.name));
+                const grupoGeral = menuOptions.filter(o => !MENU_GRUPO_GESTAO.includes(o.name));
+                const renderOption = (option) => {
+                  const Icon = option.icon;
+                  const menuColor = MENU_COLORS[option.name];
+                  const isActive = activeMenu === option.name;
 
-                const customStyle = menuColor ? {
-                  background: menuColor.bg,
-                  color: menuColor.color,
-                  opacity: isActive ? 1 : 0.7,
-                  fontWeight: isActive ? 700 : 500,
-                  borderLeft: isActive ? `4px solid ${menuColor.color}` : '4px solid transparent',
-                  marginBottom: '1px'
-                } : {};
+                  const customStyle = menuColor ? {
+                    background: menuColor.bg,
+                    color: menuColor.color,
+                    opacity: isActive ? 1 : 0.7,
+                    fontWeight: isActive ? 700 : 500,
+                    borderLeft: isActive ? `4px solid ${menuColor.color}` : '4px solid transparent',
+                    marginBottom: '1px'
+                  } : {};
 
+                  return (
+                    <li
+                      key={option.name}
+                      className={`menu-item ${isActive && !menuColor ? 'active' : ''}`}
+                      onClick={() => setActiveMenu(option.name)}
+                      style={customStyle}
+                    >
+                      <Icon size={20} />
+                      {option.name}
+                    </li>
+                  );
+                };
                 return (
-                  <li
-                    key={option.name}
-                    className={`menu-item ${isActive && !menuColor ? 'active' : ''}`}
-                    onClick={() => setActiveMenu(option.name)}
-                    style={customStyle}
-                  >
-                    <Icon size={20} />
-                    {option.name}
-                  </li>
+                  <>
+                    {grupoGestao.map(renderOption)}
+                    {grupoGestao.length > 0 && grupoGeral.length > 0 && (
+                      <li style={{ borderTop: '2px solid rgba(255,255,255,0.22)', margin: '0.9rem 1.5rem', padding: 0, listStyle: 'none' }} />
+                    )}
+                    {grupoGeral.map(renderOption)}
+                  </>
                 );
-              })}
+              })()}
+              <li style={{ borderTop: '2px solid rgba(255,255,255,0.22)', margin: '0.9rem 1.5rem', padding: 0, listStyle: 'none' }} />
               <li className={`menu-item ${activeMenu === 'Ajuda' ? '' : ''}`}
                 onClick={() => setActiveMenu('Ajuda')}
                 style={{
-                  borderTop: '1px solid #e2e8f0', marginTop: '0.4rem',
                   background: MENU_COLORS['Ajuda'].bg, color: MENU_COLORS['Ajuda'].color,
                   opacity: activeMenu === 'Ajuda' ? 1 : 0.7, fontWeight: activeMenu === 'Ajuda' ? 700 : 500,
                   borderLeft: activeMenu === 'Ajuda' ? `4px solid ${MENU_COLORS['Ajuda'].color}` : '4px solid transparent'

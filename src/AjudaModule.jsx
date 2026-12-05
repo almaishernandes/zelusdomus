@@ -71,12 +71,12 @@ const FAQ_SECOES = [
     name: 'Formação Cadastro',
     titulo: 'Formação — Cadastro',
     perguntas: [
-      { p: 'Para que serve essa tela?', r: 'Para cadastrar os temas e conteúdos de formação que ficarão disponíveis para os servidores em "Formação e Estudos".' },
+      { p: 'Para que serve essa tela?', r: 'Para cadastrar os temas e conteúdos de formação que ficarão disponíveis para os servidores em "Formações".' },
     ],
   },
   {
-    name: 'Formação e Estudos',
-    titulo: 'Formação e Estudos',
+    name: 'Formações',
+    titulo: 'Formações',
     perguntas: [
       { p: 'O que encontro aqui?', r: 'Os materiais de formação cadastrados pela coordenação: temas, assuntos e conteúdos de estudo.' },
     ],

@@ -652,7 +652,7 @@ export function FormacaoAdminModule() {
                         <ImageIcon size={13} /> {livroMeta.capaImagem ? 'Trocar imagem da capa' : 'Inserir imagem na capa (explorar)'}
                         <input type="file" accept="image/*" onChange={handleImagem('capaImagem')} style={{ display: 'none' }} />
                       </label>
-                      <h1 style={{ fontSize: '1.6rem', fontWeight: 800, color: '#1e293b', margin: '0 0 0.4rem' }}>Formação e Estudos</h1>
+                      <h1 style={{ fontSize: '1.6rem', fontWeight: 800, color: '#1e293b', margin: '0 0 0.4rem' }}>Formações</h1>
                       <input value={livroMeta.subtitulo} onChange={set('subtitulo')} style={{ ...editInput, fontSize: '1rem', color: '#334155', marginBottom: '2rem', maxWidth: '420px' }} />
                       <input value={livroMeta.autor} onChange={set('autor')} style={{ ...editInput, fontSize: '0.85rem', color: '#64748b', maxWidth: '300px' }} />
                       <input value={livroMeta.ano} onChange={set('ano')} style={{ ...editInput, fontSize: '0.85rem', color: '#64748b', maxWidth: '120px', marginTop: '0.2rem' }} />
@@ -661,7 +661,7 @@ export function FormacaoAdminModule() {
                     {/* ---- FOLHA DE ROSTO ---- */}
                     <div style={{ ...pagina, alignItems: 'center', justifyContent: 'center', textAlign: 'center' }}>
                       <p style={{ fontSize: '0.8rem', color: '#64748b', margin: '0 0 1.5rem' }}>{livroMeta.autor}</p>
-                      <h1 style={{ fontSize: '1.4rem', fontWeight: 800, color: '#1e293b', margin: '0 0 0.4rem' }}>Formação e Estudos</h1>
+                      <h1 style={{ fontSize: '1.4rem', fontWeight: 800, color: '#1e293b', margin: '0 0 0.4rem' }}>Formações</h1>
                       <p style={{ fontSize: '0.95rem', color: '#334155', margin: '0 0 2rem' }}>{livroMeta.subtitulo}</p>
                       <textarea value={livroMeta.folhaRostoTexto} onChange={set('folhaRostoTexto')} rows={3}
                         style={{ ...editTextarea, fontSize: '0.82rem', color: '#475569', maxWidth: '420px', lineHeight: 1.5, marginBottom: '2rem', textAlign: 'justify' }} />
