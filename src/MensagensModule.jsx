@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { supabase } from './supabaseClient';
-import { Mail, X, Send } from 'lucide-react';
+import { Mail, X, Send, Trash2 } from 'lucide-react';
 
 const fmtDataHora = (v) => v ? new Date(v).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
 
@@ -126,6 +126,16 @@ export function CaixaMensagensModule({ numeroCadastro, nomeAutor }) {
     }
   };
 
+  // Exclui só a própria cópia da mensagem — os outros destinatários do mesmo
+  // envio continuam vendo a mensagem deles normalmente.
+  const excluirMensagem = async (e, msg) => {
+    e.stopPropagation();
+    if (!window.confirm('Excluir esta mensagem? Ela não vai mais aparecer para você.')) return;
+    const { error } = await supabase.from('mensagens').delete().eq('id', msg.id);
+    if (error) { alert('Não foi possível excluir: ' + error.message); return; }
+    setMensagens(prev => prev.filter(m => m.id !== msg.id));
+  };
+
   if (loading) return <div className="empty-state"><h3>Carregando...</h3></div>;
 
   return (
@@ -143,6 +153,10 @@ export function CaixaMensagensModule({ numeroCadastro, nomeAutor }) {
             {!m.lida && <span style={{ width: 8, height: 8, borderRadius: '50%', background: '#2563eb', flex: 'none' }} />}
             <span style={{ fontSize: '0.78rem', color: '#64748b' }}>{fmtDataHora(m.created_at)}</span>
             <span style={{ marginLeft: 'auto', fontSize: '0.75rem', fontWeight: 700, color: m.lida ? '#94a3b8' : '#2563eb' }}>{m.lida ? 'Lida' : 'Não lida'}</span>
+            <button onClick={(e) => excluirMensagem(e, m)} title="Excluir mensagem"
+              style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#dc2626', display: 'flex', padding: '0.1rem' }}>
+              <Trash2 size={14} />
+            </button>
           </div>
           {expandidaId === m.id ? (
             <>
