@@ -3202,7 +3202,14 @@ function CadastroServidorForm({ onBack, onSaved, editData, communities = [], ini
       }
 
       const { data: signUpData, error: signUpErr } = await supabaseAuthOnly.auth.signUp({ email, password: senhaTemp });
-      if (signUpErr) { alert('Não foi possível criar o login: ' + signUpErr.message); return; }
+      if (signUpErr) {
+        if (/already registered/i.test(signUpErr.message)) {
+          alert(`Este e-mail (${email}) já tem uma conta de login — provavelmente a própria pessoa já usava esse e-mail antes.\n\nA senha não foi alterada (continua a que já existia). Se ela esqueceu a senha, use "Esqueci minha senha" na tela de login.\n\nPara vincular esse login ao cadastro Nº ${cadastro}, peça ao suporte técnico (não é possível fazer isso automaticamente pelo app).`);
+        } else {
+          alert('Não foi possível criar o login: ' + signUpErr.message);
+        }
+        return;
+      }
 
       const novoId = signUpData?.user?.id;
       if (!novoId) { alert('Conta criada, mas não foi possível concluir o vínculo do perfil.'); return; }
