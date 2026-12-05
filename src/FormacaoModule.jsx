@@ -40,14 +40,14 @@ export function FormacaoModule() {
             <div className="ebook-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(210px, 1fr))', gap: '1.1rem' }}>
               {ebooks.map(item => (
                 <a key={item.id} href={urlPublicaEbook(item.arquivo_path)} target="_blank" rel="noopener noreferrer"
-                  style={{ display: 'flex', flexDirection: 'column', borderRadius: 10, overflow: 'hidden', textDecoration: 'none', boxShadow: '0 2px 8px rgba(0,0,0,0.12)', transition: 'transform 0.15s, box-shadow 0.15s' }}
+                  style={{ display: 'flex', flexDirection: 'column', height: 300, borderRadius: 10, overflow: 'hidden', textDecoration: 'none', boxShadow: '0 2px 8px rgba(0,0,0,0.12)', transition: 'transform 0.15s, box-shadow 0.15s' }}
                   onMouseOver={e => { e.currentTarget.style.transform = 'translateY(-2px)'; e.currentTarget.style.boxShadow = '0 6px 16px rgba(0,0,0,0.18)'; }}
                   onMouseOut={e => { e.currentTarget.style.transform = 'none'; e.currentTarget.style.boxShadow = '0 2px 8px rgba(0,0,0,0.12)'; }}>
-                  <div style={{ width: '100%', aspectRatio: '4 / 3', background: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
+                  <div style={{ width: '100%', height: 190, flex: 'none', background: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
                     <CapaEbook url={urlPublicaEbook(item.arquivo_path)} fallback={<FileText size={40} color="#dc2626" />} style={{ objectFit: 'contain' }} />
                   </div>
-                  <div style={{ background: '#1e293b', color: '#fff', padding: '0.7rem 0.9rem 0.9rem' }}>
-                    <div style={{ fontSize: '0.9rem', fontWeight: 800, lineHeight: 1.3, marginBottom: '0.3rem' }}>{item.titulo}</div>
+                  <div style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'space-between', background: '#1e293b', color: '#fff', padding: '0.7rem 0.9rem 0.9rem' }}>
+                    <div style={{ fontSize: '0.9rem', fontWeight: 800, lineHeight: 1.3, display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{item.titulo}</div>
                     <span style={{ display: 'flex', alignItems: 'center', gap: '0.3rem', fontSize: '0.75rem', color: '#cbd5e1' }}><Eye size={12} /> Abrir</span>
                   </div>
                 </a>
