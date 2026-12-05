@@ -457,7 +457,8 @@ function AppContent() {
       case 'Livro Caixa':
         return <LivroCaixaModule setHeaderExtra={setHeaderExtra} isMobile={isMobile} />;
       case 'Relatórios':
-        return <RelatoriosModule servers={dbServers} communities={dbCommunities} setHeaderExtra={setHeaderExtra} isMobile={isMobile} />;
+        {/* Cadastro 000 é reservado ao suporte técnico do app (Francisco Hernandes) — fica fora dos relatórios */}
+        return <RelatoriosModule servers={dbServers.filter(s => s.cadastro !== '000')} communities={dbCommunities} setHeaderExtra={setHeaderExtra} isMobile={isMobile} />;
       case 'Formações':
         return <FormacaoModule isMobile={isMobile} />;
       case 'Mensagens':
