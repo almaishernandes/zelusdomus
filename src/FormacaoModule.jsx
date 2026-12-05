@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { supabase } from './supabaseClient';
 import { FileText, Eye } from 'lucide-react';
+import { CapaEbook } from './pdfThumbnail';
 
 export function FormacaoModule() {
   const [ebooks, setEbooks] = useState([]);
@@ -42,8 +43,8 @@ export function FormacaoModule() {
                   style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.5rem', padding: '1rem 0.6rem', background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: 10, textDecoration: 'none', color: '#1e293b', transition: 'all 0.15s' }}
                   onMouseOver={e => { e.currentTarget.style.borderColor = '#0891b2'; e.currentTarget.style.boxShadow = '0 2px 8px rgba(0,0,0,0.08)'; }}
                   onMouseOut={e => { e.currentTarget.style.borderColor = '#e2e8f0'; e.currentTarget.style.boxShadow = 'none'; }}>
-                  <div style={{ width: 56, height: 72, background: '#fff', border: '1px solid #e2e8f0', borderRadius: 4, display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 1px 3px rgba(0,0,0,0.08)' }}>
-                    <FileText size={26} color="#dc2626" />
+                  <div style={{ width: 72, height: 96, background: '#fff', border: '1px solid #e2e8f0', borderRadius: 4, display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 1px 3px rgba(0,0,0,0.08)', overflow: 'hidden' }}>
+                    <CapaEbook url={urlPublicaEbook(item.arquivo_path)} fallback={<FileText size={26} color="#dc2626" />} />
                   </div>
                   <span style={{ fontSize: '0.82rem', fontWeight: 700, textAlign: 'center', lineHeight: 1.3 }}>{item.titulo}</span>
                   <span style={{ display: 'flex', alignItems: 'center', gap: '0.3rem', fontSize: '0.75rem', color: '#64748b' }}><Eye size={12} /> Abrir</span>

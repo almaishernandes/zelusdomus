@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { supabase } from './supabaseClient';
 import { useAuth } from './AuthContext';
 import { Trash2, Edit2, AlertCircle, Loader, Eye, FileText, Upload, X } from 'lucide-react';
+import { CapaEbook } from './pdfThumbnail';
 
 export function FormacaoAdminModule() {
   const { user } = useAuth();
@@ -116,8 +117,8 @@ export function FormacaoAdminModule() {
             {ebooks.map(item => (
               <div key={item.id}
                 style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.5rem', padding: '1rem 0.6rem', background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: 10 }}>
-                <div style={{ width: 56, height: 72, background: '#fff', border: '1px solid #e2e8f0', borderRadius: 4, display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 1px 3px rgba(0,0,0,0.08)' }}>
-                  <FileText size={26} color="#dc2626" />
+                <div style={{ width: 72, height: 96, background: '#fff', border: '1px solid #e2e8f0', borderRadius: 4, display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 1px 3px rgba(0,0,0,0.08)', overflow: 'hidden' }}>
+                  <CapaEbook url={urlPublicaEbook(item.arquivo_path)} fallback={<FileText size={26} color="#dc2626" />} />
                 </div>
                 <span style={{ fontSize: '0.82rem', fontWeight: 700, textAlign: 'center', lineHeight: 1.3, color: '#1e293b' }}>{item.titulo}</span>
                 <span style={{ fontSize: '0.72rem', color: '#94a3b8' }}>{fmtTamanho(item.tamanho)}</span>
