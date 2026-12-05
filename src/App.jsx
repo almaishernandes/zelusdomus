@@ -3133,8 +3133,11 @@ function CadastroServidorForm({ onBack, onSaved, editData, communities = [], ini
     HIERARQUIA_FUNCOES.indexOf(t) > HIERARQUIA_FUNCOES.indexOf(maior) ? t : maior, tiposSelecionados[0]);
 
   const provisionarAcessoServidor = async (tiposSelecionados = []) => {
-    const email = form.email.trim();
     const cadastro = form.cadastro.trim();
+    // A maioria dos servidores (coroinhas, acólitos...) não tem e-mail próprio —
+    // nesse caso usa um e-mail fictício só para o login no app, baseado no
+    // número de cadastro, em vez de bloquear a criação do acesso.
+    const email = form.email.trim() || (cadastro ? `${cadastro}@servidoresnoaltar.com.br` : '');
     if (!email || !cadastro) return;
     try {
       const NIVEL_AMPLO = ['monitor', 'cerimoniario', 'coordenador'];
@@ -3186,7 +3189,8 @@ function CadastroServidorForm({ onBack, onSaved, editData, communities = [], ini
       const { error: profErr } = await supabase.from(tabelaPerfil).insert(payloadPerfil);
       if (profErr) { alert('Login criado, mas houve erro ao vincular o perfil: ' + profErr.message); return; }
 
-      alert(`Login criado para ${form.nome.trim()}!\n\nE-mail: ${email}\nSenha temporária: ${senhaTemp}\n\nRepasse esses dados ao servidor. Ele pode trocar a senha depois em "Esqueci minha senha".`);
+      const avisoEmailFicticio = !form.email.trim() ? '\n(e-mail fictício, só para login no app — o servidor não precisa ter e-mail próprio)' : '';
+      alert(`Login criado para ${form.nome.trim()}!\n\nE-mail: ${email}${avisoEmailFicticio}\nSenha temporária: ${senhaTemp}\n\nRepasse esses dados ao servidor. Ele pode trocar a senha depois em "Esqueci minha senha".`);
     } catch (err) {
       console.error('Erro ao provisionar acesso:', err);
       alert('Erro ao configurar o acesso do servidor: ' + err.message);
@@ -3340,7 +3344,7 @@ function CadastroServidorForm({ onBack, onSaved, editData, communities = [], ini
             </div>
             <div className="form-group-inline" style={{ flex: '1' }}>
               <label style={{ color: '#1e3a8a' }}>E-mail de acesso:</label>
-              <input type="email" className="form-input" maxLength={40} style={{ background: 'rgba(255,255,255,0.8)' }} placeholder="email@exemplo.com" value={form.email} onChange={e => setF('email', e.target.value)} />
+              <input type="email" className="form-input" maxLength={40} style={{ background: 'rgba(255,255,255,0.8)' }} placeholder="Deixe em branco se não tiver e-mail" value={form.email} onChange={e => setF('email', e.target.value)} />
             </div>
           </div>
         </div>
