@@ -12,7 +12,10 @@ export async function gerarCapaPdf(url, largura = 160) {
   if (cache.has(url)) return cache.get(url);
 
   const promessa = (async () => {
-    const pdf = await pdfjsLib.getDocument(url).promise;
+    const resposta = await fetch(url);
+    if (!resposta.ok) throw new Error(`Falha ao baixar PDF (${resposta.status})`);
+    const dados = await resposta.arrayBuffer();
+    const pdf = await pdfjsLib.getDocument({ data: dados }).promise;
     const pagina = await pdf.getPage(1);
     const viewportBase = pagina.getViewport({ scale: 1 });
     const escala = largura / viewportBase.width;
@@ -43,7 +46,7 @@ export function CapaEbook({ url, fallback, style }) {
   useEffect(() => {
     let cancelado = false;
     setImagem(null);
-    gerarCapaPdf(url).then(dataUrl => { if (!cancelado) setImagem(dataUrl); }).catch(() => {});
+    gerarCapaPdf(url).then(dataUrl => { if (!cancelado) setImagem(dataUrl); }).catch(err => console.error('Erro ao gerar capa do PDF:', err));
     return () => { cancelado = true; };
   }, [url]);
 
