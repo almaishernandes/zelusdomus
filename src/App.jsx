@@ -64,8 +64,8 @@ const MENU_COLORS = {
   'Comunidades':            { bg: '#7c3aed', color: '#ffffff', spanColor: '#f5f3ff' },
   'Agenda':                 { bg: '#2563eb', color: '#ffffff', spanColor: '#dbeafe' },
   'Calendário':             { bg: '#4f46e5', color: '#ffffff', spanColor: '#e0e7ff' },
-  'Formação Cadastro':      { bg: '#0ea5e9', color: '#ffffff', spanColor: '#e0f2fe' },
-  'Reunião da Equipe':      { bg: '#ca8a04', color: '#ffffff', spanColor: '#fef9c3' },
+  'Formação':      { bg: '#0ea5e9', color: '#ffffff', spanColor: '#e0f2fe' },
+  'Reunião':      { bg: '#ca8a04', color: '#ffffff', spanColor: '#fef9c3' },
   'Livro Caixa':            { bg: '#16a34a', color: '#ffffff', spanColor: '#dcfce7' },
   'Relatórios':             { bg: '#0f766e', color: '#ffffff', spanColor: '#ccfbf1' },
   'Formações':     { bg: '#0891b2', color: '#ffffff', spanColor: '#cffafe' },
@@ -81,8 +81,8 @@ const MOBILE_TABS = [
   { key: 'agenda',     label: 'Agenda',     icon: CalendarDays,   items: ['Agenda', 'Calendário', 'Reuniões'] },
   { key: 'mensagens',  label: 'Mensagem',   icon: Mail,           items: ['Mensagens'] },
   { key: 'cadastros',  label: 'Cadastros',  icon: Users,          items: ['Coroinhas', 'Acolitos', 'Monitores', 'Cerimoniários', 'Coordenadores', 'Comunidades'] },
-  { key: 'formacao',   label: 'Formação',   icon: BookOpen,       items: ['Formação Cadastro', 'Formações'] },
-  { key: 'relatorios', label: 'Relatórios', icon: ClipboardList,  items: ['Reunião da Equipe', 'Livro Caixa', 'Relatórios'], coordenadorOnly: true },
+  { key: 'formacao',   label: 'Formação',   icon: BookOpen,       items: ['Formação', 'Formações'] },
+  { key: 'relatorios', label: 'Relatórios', icon: ClipboardList,  items: ['Reunião', 'Livro Caixa', 'Relatórios'], coordenadorOnly: true },
 ];
 
 function tokenizarOracao(texto) {
@@ -165,7 +165,7 @@ function AppContent() {
   // Ações extras que uma tela (ex: CadastroServidorForm) injeta na primeira
   // linha do cabeçalho, ao lado do usuário/Sair — evita uma segunda linha de botões.
   const [headerExtra, setHeaderExtra] = useState(null);
-  useEffect(() => { if (!['CadastroServidor', 'Livro Caixa', 'Relatórios', 'Reunião da Equipe'].includes(activeMenu)) setHeaderExtra(null); }, [activeMenu]);
+  useEffect(() => { if (!['CadastroServidor', 'Livro Caixa', 'Relatórios', 'Reunião'].includes(activeMenu)) setHeaderExtra(null); }, [activeMenu]);
   const [dbServers, setDbServers] = useState([]);
   const [dbCommunities, setDbCommunities] = useState([]);
   const [prevMenu, setPrevMenu] = useState('Coroinhas');
@@ -348,9 +348,9 @@ function AppContent() {
     { name: 'Comunidades',            icon: Church },
     { name: 'Agenda',                 icon: CalendarDays },
     { name: 'Calendário',             icon: CalendarDays },
-    { name: 'Formação Cadastro',      icon: BookOpen },
+    { name: 'Formação',      icon: BookOpen },
     { name: 'Formações',     icon: BookOpen },
-    { name: 'Reunião da Equipe',      icon: FileText },
+    { name: 'Reunião',      icon: FileText },
     { name: 'Reuniões',        icon: CalendarDays },
     { name: 'Mensagens',     icon: Mail },
     { name: 'Relatórios',             icon: ClipboardList },
@@ -359,7 +359,7 @@ function AppContent() {
   // Itens exclusivos do coordenador (gestão): no menu lateral desktop ficam
   // separados por um divisor dos itens que todo usuário acessa (Agenda,
   // Calendário, Formações, Reuniões, Mensagens).
-  const MENU_GRUPO_GESTAO = ['Coroinhas', 'Acolitos', 'Monitores', 'Cerimoniários', 'Coordenadores', 'Comunidades', 'Formação Cadastro', 'Reunião da Equipe', 'Relatórios', 'Livro Caixa'];
+  const MENU_GRUPO_GESTAO = ['Coroinhas', 'Acolitos', 'Monitores', 'Cerimoniários', 'Coordenadores', 'Comunidades', 'Formação', 'Reunião', 'Relatórios', 'Livro Caixa'];
   const menuOptionsRestrito = [
     { name: 'Agenda',                 icon: CalendarDays },
     { name: 'Calendário',             icon: CalendarDays },
@@ -430,9 +430,9 @@ function AppContent() {
           restrictCadastro={!ehCoordenador ? perfil?.numero_cadastro : null} />;
       case 'Calendário':
         return <CalendarioModule servers={dbServers} communities={dbCommunities} isMobile={isMobile} />;
-      case 'Formação Cadastro':
+      case 'Formação':
         return <FormacaoAdminModule communities={dbCommunities} />;
-      case 'Reunião da Equipe':
+      case 'Reunião':
         return <AtaReuniaoModule communities={dbCommunities} servers={dbServers} setHeaderExtra={setHeaderExtra} />;
       case 'Reuniões':
         return <MinhasReunioesModule />;

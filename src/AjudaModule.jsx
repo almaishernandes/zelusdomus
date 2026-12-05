@@ -68,7 +68,7 @@ const FAQ_SECOES = [
     ],
   },
   {
-    name: 'Formação Cadastro',
+    name: 'Formação',
     titulo: 'Formação — Cadastro',
     perguntas: [
       { p: 'Para que serve essa tela?', r: 'Para cadastrar os temas e conteúdos de formação que ficarão disponíveis para os servidores em "Formações".' },
@@ -82,8 +82,8 @@ const FAQ_SECOES = [
     ],
   },
   {
-    name: 'Reunião da Equipe',
-    titulo: 'Reunião da Equipe',
+    name: 'Reunião',
+    titulo: 'Reunião',
     perguntas: [
       { p: 'Como marco uma reunião?', r: 'Toque em "Incluir", defina tema, assunto, data/horário, se é presencial ou online, e convide os servidores.' },
       { p: 'Como funciona a reunião online?', r: 'Ao marcar como online, você informa o link da sala; ele só aparece para o convidado depois que ele aceitar o convite.' },
