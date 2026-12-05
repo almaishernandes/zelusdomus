@@ -78,7 +78,9 @@ const MENU_COLORS = {
 // Cada aba agrupa telas que hoje já existem na web — mesma permissão por
 // papel (menuOptions), só muda como se chega até elas.
 const MOBILE_TABS = [
-  { key: 'agenda',     label: 'Agenda',     icon: CalendarDays,   items: ['Agenda', 'Calendário', 'Reuniões'] },
+  { key: 'agenda',     label: 'Agenda',     icon: CalendarDays,   items: ['Agenda'] },
+  { key: 'calendario', label: 'Calendário', icon: CalendarDays,   items: ['Calendário'] },
+  { key: 'reunioes',   label: 'Reuniões',   icon: ClipboardList,  items: ['Reuniões'] },
   { key: 'mensagens',  label: 'Mensagem',   icon: Mail,           items: ['Mensagens'] },
   { key: 'cadastros',  label: 'Cadastros',  icon: Users,          items: ['Coroinhas', 'Acolitos', 'Monitores', 'Cerimoniários', 'Coordenadores', 'Comunidades'] },
   { key: 'formacao',   label: 'Formação',   icon: BookOpen,       items: ['Formação', 'Formações'] },
@@ -591,8 +593,8 @@ function AppContent() {
           <main className="main-content mobile-content">
             {mobileSubView === 'lista' ? (
               <MobileMenuList
-                tab={mobileTabsDisponiveis.find(t => t.key === mobileTab)}
-                onSelect={(name) => { setActiveMenu(name); setMobileSubView('conteudo'); }}
+                tabs={mobileTabsDisponiveis}
+                onSelect={(name, tab) => { setMobileTab(tab.key); setActiveMenu(name); setMobileSubView('conteudo'); }}
                 menuOptionsByName={menuOptionsByName}
               />
             ) : (
@@ -706,28 +708,31 @@ function AppContent() {
   );
 }
 
-// Tela de lista de seleção de uma aba do rodapé (padrão Agilis): toca na aba,
-// aparece a lista dos itens daquele grupo; toca no item, abre a tela. Mesmo
-// visual colorido do menu lateral (ícone + fundo da cor do menu).
-function MobileMenuList({ tab, onSelect, menuOptionsByName }) {
-  if (!tab) return null;
+// Tela principal do celular (padrão Agilis): mostra todos os grupos/itens do
+// menu completo de uma vez, igual ao menu hambúrguer — toca no item, abre a tela.
+function MobileMenuList({ tabs, onSelect, menuOptionsByName }) {
+  if (!tabs || tabs.length === 0) return null;
   return (
     <div className="mobile-menu-list">
-      <h2 className="mobile-menu-list-title">{tab.label}</h2>
-      <ul className="menu-list" style={{ padding: 0 }}>
-        {tab.items.map(name => {
-          const color = MENU_COLORS[name];
-          const Icon = menuOptionsByName?.[name]?.icon;
-          const customStyle = color ? { background: color.bg, color: color.color } : {};
-          return (
-            <li key={name} className="menu-item" onClick={() => onSelect(name)} style={customStyle}>
-              {Icon && <Icon size={20} />}
-              <span style={{ flex: 1 }}>{name}</span>
-              <ChevronRight size={18} />
-            </li>
-          );
-        })}
-      </ul>
+      {tabs.map(tab => (
+        <div key={tab.key} style={{ marginBottom: '1rem' }}>
+          <h2 className="mobile-menu-list-title">{tab.label}</h2>
+          <ul className="menu-list" style={{ padding: 0 }}>
+            {tab.items.map(name => {
+              const color = MENU_COLORS[name];
+              const Icon = menuOptionsByName?.[name]?.icon;
+              const customStyle = color ? { background: color.bg, color: color.color } : {};
+              return (
+                <li key={name} className="menu-item" onClick={() => onSelect(name, tab)} style={customStyle}>
+                  {Icon && <Icon size={20} />}
+                  <span style={{ flex: 1 }}>{name}</span>
+                  <ChevronRight size={18} />
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      ))}
     </div>
   );
 }
