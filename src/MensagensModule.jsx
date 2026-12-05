@@ -15,7 +15,7 @@ export function AvisoMensagensNaoLidas({ numeroCadastro, onAbrirCaixa }) {
     if (!numeroCadastro) return;
     let ativo = true;
     supabase.from('mensagens').select('id', { count: 'exact', head: true })
-      .eq('destinatario_cadastro', numeroCadastro).eq('lida', false)
+      .eq('destinatario_cadastro', numeroCadastro).eq('lida', false).eq('excluida', false)
       .then(({ count }) => { if (ativo) setQtd(count || 0); });
     return () => { ativo = false; };
   }, [numeroCadastro]);
@@ -72,7 +72,11 @@ function RespostasMensagem({ grupoId, numeroCadastro, nomeAutor }) {
 
   return (
     <div onClick={e => e.stopPropagation()} style={{ marginTop: '0.7rem', borderTop: '1px solid #e2e8f0', paddingTop: '0.6rem' }}>
-      {respostas.map(r => (
+      {respostas.map(r => r.sistema ? (
+        <div key={r.id} style={{ margin: '0.3rem 0', fontSize: '0.78rem', color: '#94a3b8', fontStyle: 'italic' }}>
+          {r.texto} <span style={{ marginLeft: '0.3rem' }}>{fmtDataHora(r.created_at)}</span>
+        </div>
+      ) : (
         <div key={r.id} style={{ marginBottom: '0.5rem' }}>
           <div style={{ fontSize: '0.75rem', fontWeight: 700, color: '#1e293b' }}>
             {r.autor_nome} {r.autor_cadastro === numeroCadastro && <span style={{ color: '#2563eb' }}>(você)</span>}
@@ -106,6 +110,7 @@ export function CaixaMensagensModule({ numeroCadastro, nomeAutor }) {
     try {
       const { data } = await supabase.from('mensagens').select('*')
         .eq('destinatario_cadastro', numeroCadastro)
+        .eq('excluida', false)
         .order('created_at', { ascending: false });
       setMensagens(data || []);
     } finally {
@@ -126,13 +131,20 @@ export function CaixaMensagensModule({ numeroCadastro, nomeAutor }) {
     }
   };
 
-  // Exclui só a própria cópia da mensagem — os outros destinatários do mesmo
-  // envio continuam vendo a mensagem deles normalmente.
+  // Exclusão lógica: some só da caixa desse servidor (os outros destinatários
+  // do mesmo envio continuam vendo a mensagem deles normalmente), mas fica
+  // registrado na thread de respostas que ele excluiu, para os demais saberem.
   const excluirMensagem = async (e, msg) => {
     e.stopPropagation();
     if (!window.confirm('Excluir esta mensagem? Ela não vai mais aparecer para você.')) return;
-    const { error } = await supabase.from('mensagens').delete().eq('id', msg.id);
+    const { error } = await supabase.from('mensagens').update({ excluida: true, excluida_em: new Date().toISOString() }).eq('id', msg.id);
     if (error) { alert('Não foi possível excluir: ' + error.message); return; }
+    if (msg.grupo_id) {
+      await supabase.from('mensagem_respostas').insert({
+        grupo_id: msg.grupo_id, autor_cadastro: numeroCadastro, autor_nome: nomeAutor || 'Servidor',
+        texto: `${nomeAutor || 'Um servidor'} excluiu esta mensagem.`, sistema: true
+      });
+    }
     setMensagens(prev => prev.filter(m => m.id !== msg.id));
   };
 
