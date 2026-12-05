@@ -500,11 +500,13 @@ function AppContent() {
             ) : paroquiaNome && (
               <span style={{ fontSize: '0.85rem', fontWeight: 700, color: isMobile ? '#fff' : '#1e293b' }}>⛪ {paroquiaNome}</span>
             )}
-            {perfil && <span style={{ fontSize: isMobile ? '0.78rem' : '0.85rem', color: isMobile ? '#94a3b8' : '#64748b', width: isMobile ? '100%' : 'auto', order: isMobile ? 3 : 0 }}>
-              {ehCoordenador
-                ? `👤 ${perfil.full_name} — Coordenador`
-                : `👤 ${perfil.full_name} — ${(perfil.funcoes && perfil.funcoes.length) ? perfil.funcoes.map(t => TYPE_LABELS[t] || t).join(', ') : 'Servidor do Altar'}`}
-              {user?.email ? ` — ${user.email}` : ''}
+            {(perfil || user) && <span style={{ fontSize: isMobile ? '0.78rem' : '0.85rem', color: isMobile ? '#94a3b8' : '#64748b', width: isMobile ? '100%' : 'auto', order: isMobile ? 3 : 0 }}>
+              {perfil
+                ? (ehCoordenador
+                    ? `👤 ${perfil.full_name} — Coordenador`
+                    : `👤 ${perfil.full_name} — ${(perfil.funcoes && perfil.funcoes.length) ? perfil.funcoes.map(t => TYPE_LABELS[t] || t).join(', ') : 'Servidor do Altar'}`)
+                : `👤 ${user.email}`}
+              {perfil && user?.email ? ` — ${user.email}` : ''}
             </span>}
             {!isMobile && headerExtra}
           </div>
