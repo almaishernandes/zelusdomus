@@ -2665,8 +2665,7 @@ function ComunidadesTable({ data, onDelete, onEdit, onNew, isMobile }) {
       <table className="data-table">
         <thead>
           <tr>
-            <th style={{ width: '140px', minWidth: '120px' }}>Nome</th>
-            <th style={{ width: '160px', minWidth: '130px' }}>Endereço</th>
+            <th style={{ width: '220px', minWidth: '200px' }}>Nome</th>
             <th style={{ minWidth: '130px' }}>Evento</th>
             <th style={{ minWidth: '100px', textAlign: 'center' }}>Frequência</th>
             {DIAS_KEYS.map(d => <th key={d} style={{ textAlign: 'center' }}>{d}</th>)}
@@ -2696,12 +2695,9 @@ function ComunidadesTable({ data, onDelete, onEdit, onNew, isMobile }) {
                 <tr key={item.id} style={{ background: communityBg.row }}>
                   <td style={{ fontWeight: 600, verticalAlign: 'middle', whiteSpace: 'nowrap', borderRight: `2px solid ${communityBg.border}`, color: communityBg.name }}>
                     <div>{item.name}</div>
-                    <div style={{ fontWeight: 400, fontSize: '0.78rem', color: 'var(--text-muted)', marginTop: '2px', minHeight: '1em' }}>{parseAddress(item.address).bairro}</div>
-                  </td>
-                  <td style={{ whiteSpace: 'nowrap', verticalAlign: 'middle', borderRight: `2px solid ${communityBg.border}` }}>
-                    <div><AddressLink address={item.address} /></div>
                     <div style={{ fontWeight: 400, fontSize: '0.78rem', color: 'var(--text-muted)', marginTop: '2px', minHeight: '1em' }}>
-                      {[item.cep ? item.cep.replace(/^(\d{2})(\d{3})(\d{3})$/, '$1.$2-$3') : '', parseAddress(item.address).bairro].filter(Boolean).join(' — ')}
+                      <AddressLink address={item.address} />
+                      {item.cep ? ` — ${item.cep.replace(/^(\d{2})(\d{3})(\d{3})$/, '$1.$2-$3')}` : ''}
                     </div>
                   </td>
                   <td colSpan={9} style={{ color: 'var(--text-muted)', textAlign: 'center' }}>Sem programação cadastrada</td>
@@ -2726,11 +2722,10 @@ function ComunidadesTable({ data, onDelete, onEdit, onNew, isMobile }) {
                   <>
                     <td rowSpan={eventNames.length} style={{ fontWeight: 700, verticalAlign: 'middle', whiteSpace: 'nowrap', color: communityBg.name }}>
                       <div>{item.name}</div>
-                      <div style={{ fontWeight: 400, fontSize: '0.78rem', color: 'var(--text-muted)', marginTop: '2px', minHeight: '1em' }}>{parseAddress(item.address).bairro}</div>
-                    </td>
-                    <td rowSpan={eventNames.length} style={{ verticalAlign: 'middle', whiteSpace: 'nowrap' }}>
-                      <div><AddressLink address={item.address} /></div>
-                      <div style={{ fontWeight: 400, fontSize: '0.78rem', color: 'var(--text-muted)', marginTop: '2px', minHeight: '1em' }}>{item.cep ? item.cep.replace(/^(\d{2})(\d{3})(\d{3})$/, '$1.$2-$3') : ''}</div>
+                      <div style={{ fontWeight: 400, fontSize: '0.78rem', color: 'var(--text-muted)', marginTop: '2px', minHeight: '1em' }}>
+                        <AddressLink address={item.address} />
+                        {item.cep ? ` — ${item.cep.replace(/^(\d{2})(\d{3})(\d{3})$/, '$1.$2-$3')}` : ''}
+                      </div>
                     </td>
                   </>
                 )}
