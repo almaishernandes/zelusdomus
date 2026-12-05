@@ -462,7 +462,7 @@ function AppContent() {
       case 'Formações':
         return <FormacaoModule isMobile={isMobile} />;
       case 'Mensagens':
-        return <CaixaMensagensModule numeroCadastro={perfil?.numero_cadastro} />;
+        return <CaixaMensagensModule numeroCadastro={perfil?.numero_cadastro} nomeAutor={perfil?.full_name} />;
       case 'Admin':
         return ehSuporte ? <AdminModule /> : null;
       case 'Ajuda':

@@ -37,9 +37,66 @@ export function AvisoMensagensNaoLidas({ numeroCadastro, onAbrirCaixa }) {
   );
 }
 
+// Thread de respostas de um envio (grupo_id): visível a todos que receberam
+// a mesma mensagem — qualquer um deles pode responder e todos veem.
+function RespostasMensagem({ grupoId, numeroCadastro, nomeAutor }) {
+  const [respostas, setRespostas] = useState([]);
+  const [texto, setTexto] = useState('');
+  const [enviando, setEnviando] = useState(false);
+
+  const carregar = async () => {
+    const { data } = await supabase.from('mensagem_respostas').select('*')
+      .eq('grupo_id', grupoId).order('created_at', { ascending: true });
+    setRespostas(data || []);
+  };
+
+  useEffect(() => { if (grupoId) carregar(); }, [grupoId]);
+
+  const enviar = async (e) => {
+    e.stopPropagation();
+    if (!texto.trim()) return;
+    setEnviando(true);
+    try {
+      const { error } = await supabase.from('mensagem_respostas').insert({
+        grupo_id: grupoId, autor_cadastro: numeroCadastro, autor_nome: nomeAutor || 'Servidor', texto: texto.trim()
+      });
+      if (error) throw error;
+      setTexto('');
+      await carregar();
+    } catch (err) {
+      alert('Não foi possível enviar a resposta: ' + err.message);
+    } finally {
+      setEnviando(false);
+    }
+  };
+
+  return (
+    <div onClick={e => e.stopPropagation()} style={{ marginTop: '0.7rem', borderTop: '1px solid #e2e8f0', paddingTop: '0.6rem' }}>
+      {respostas.map(r => (
+        <div key={r.id} style={{ marginBottom: '0.5rem' }}>
+          <div style={{ fontSize: '0.75rem', fontWeight: 700, color: '#1e293b' }}>
+            {r.autor_nome} {r.autor_cadastro === numeroCadastro && <span style={{ color: '#2563eb' }}>(você)</span>}
+            <span style={{ fontWeight: 400, color: '#94a3b8', marginLeft: '0.4rem' }}>{fmtDataHora(r.created_at)}</span>
+          </div>
+          <p style={{ margin: '0.1rem 0 0', fontSize: '0.85rem', color: '#334155', whiteSpace: 'pre-wrap' }}>{r.texto}</p>
+        </div>
+      ))}
+      <div style={{ display: 'flex', gap: '0.4rem', marginTop: '0.4rem' }}>
+        <textarea value={texto} onChange={e => setTexto(e.target.value)} placeholder="Responder a todos que receberam esta mensagem..."
+          rows={2} style={{ flex: 1, padding: '0.4rem 0.6rem', border: '1px solid #cbd5e1', borderRadius: 4, fontSize: '0.85rem', fontFamily: 'inherit', resize: 'vertical' }} />
+        <button onClick={enviar} disabled={enviando || !texto.trim()}
+          style={{ flex: 'none', background: '#2563eb', color: '#fff', border: 'none', borderRadius: 4, padding: '0 0.8rem', cursor: enviando ? 'wait' : 'pointer', display: 'flex', alignItems: 'center' }}>
+          <Send size={14} />
+        </button>
+      </div>
+    </div>
+  );
+}
+
 // Mensagens do servidor: lista tudo que já recebeu, marca como lida
-// ao abrir uma mensagem ainda não lida.
-export function CaixaMensagensModule({ numeroCadastro }) {
+// ao abrir uma mensagem ainda não lida, e abre a thread de respostas
+// compartilhada com todos os demais destinatários do mesmo envio.
+export function CaixaMensagensModule({ numeroCadastro, nomeAutor }) {
   const [mensagens, setMensagens] = useState([]);
   const [loading, setLoading] = useState(true);
   const [expandidaId, setExpandidaId] = useState(null);
@@ -88,7 +145,10 @@ export function CaixaMensagensModule({ numeroCadastro }) {
             <span style={{ marginLeft: 'auto', fontSize: '0.75rem', fontWeight: 700, color: m.lida ? '#94a3b8' : '#2563eb' }}>{m.lida ? 'Lida' : 'Não lida'}</span>
           </div>
           {expandidaId === m.id ? (
-            <p style={{ margin: '0.5rem 0 0', fontSize: '0.9rem', color: '#1e293b', whiteSpace: 'pre-wrap' }}>{m.texto}</p>
+            <>
+              <p style={{ margin: '0.5rem 0 0', fontSize: '0.9rem', color: '#1e293b', whiteSpace: 'pre-wrap' }}>{m.texto}</p>
+              <RespostasMensagem grupoId={m.grupo_id} numeroCadastro={numeroCadastro} nomeAutor={nomeAutor} />
+            </>
           ) : (
             <p style={{ margin: '0.3rem 0 0', fontSize: '0.85rem', color: '#334155', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{m.texto}</p>
           )}
@@ -110,7 +170,10 @@ export function EnviarMensagemModal({ cadastros, onClose, onEnviado }) {
     setEnviando(true);
     setErro(null);
     try {
-      const linhas = cadastros.map(cadastro => ({ destinatario_cadastro: cadastro, texto: texto.trim() }));
+      // Mesmo grupo_id para todos os destinatários deste envio — assim, quando
+      // qualquer um deles responder, a resposta aparece para o grupo inteiro.
+      const grupoId = crypto.randomUUID();
+      const linhas = cadastros.map(cadastro => ({ destinatario_cadastro: cadastro, texto: texto.trim(), grupo_id: grupoId }));
       const { error } = await supabase.from('mensagens').insert(linhas);
       if (error) throw error;
       onEnviado();
