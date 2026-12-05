@@ -542,7 +542,7 @@ function AppContent() {
             </div>
             {mobileTabsDisponiveis.map(tab => (
               <div key={tab.key} className="sidebar-lateral-mobile-grupo">
-                {!(tab.items.length === 1 && tab.items[0] === tab.label) && (
+                {tab.items.length > 1 && (
                   <div className="sidebar-lateral-mobile-grupo-titulo"><tab.icon size={14} /> {tab.label}</div>
                 )}
                 <ul className="menu-list" style={{ padding: 0 }}>
