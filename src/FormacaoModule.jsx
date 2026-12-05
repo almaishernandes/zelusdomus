@@ -37,7 +37,7 @@ export function FormacaoModule() {
           ) : ebooks.length === 0 ? (
             <p style={{ color: '#94a3b8', fontSize: '0.85rem', margin: 0 }}>Nenhum e-book/apostila disponível ainda.</p>
           ) : (
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(210px, 1fr))', gap: '1.1rem' }}>
+            <div className="ebook-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(210px, 1fr))', gap: '1.1rem' }}>
               {ebooks.map(item => (
                 <a key={item.id} href={urlPublicaEbook(item.arquivo_path)} target="_blank" rel="noopener noreferrer"
                   style={{ display: 'flex', flexDirection: 'column', borderRadius: 10, overflow: 'hidden', textDecoration: 'none', boxShadow: '0 2px 8px rgba(0,0,0,0.12)', transition: 'transform 0.15s, box-shadow 0.15s' }}
