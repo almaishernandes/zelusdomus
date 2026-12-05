@@ -37,17 +37,19 @@ export function FormacaoModule() {
           ) : ebooks.length === 0 ? (
             <p style={{ color: '#94a3b8', fontSize: '0.85rem', margin: 0 }}>Nenhum e-book/apostila disponível ainda.</p>
           ) : (
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(150px, 1fr))', gap: '0.8rem' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(210px, 1fr))', gap: '1.1rem' }}>
               {ebooks.map(item => (
                 <a key={item.id} href={urlPublicaEbook(item.arquivo_path)} target="_blank" rel="noopener noreferrer"
-                  style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.5rem', padding: '1rem 0.6rem', background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: 10, textDecoration: 'none', color: '#1e293b', transition: 'all 0.15s' }}
-                  onMouseOver={e => { e.currentTarget.style.borderColor = '#0891b2'; e.currentTarget.style.boxShadow = '0 2px 8px rgba(0,0,0,0.08)'; }}
-                  onMouseOut={e => { e.currentTarget.style.borderColor = '#e2e8f0'; e.currentTarget.style.boxShadow = 'none'; }}>
-                  <div style={{ width: 72, height: 96, background: '#fff', border: '1px solid #e2e8f0', borderRadius: 4, display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 1px 3px rgba(0,0,0,0.08)', overflow: 'hidden' }}>
-                    <CapaEbook url={urlPublicaEbook(item.arquivo_path)} fallback={<FileText size={26} color="#dc2626" />} />
+                  style={{ display: 'flex', flexDirection: 'column', borderRadius: 10, overflow: 'hidden', textDecoration: 'none', boxShadow: '0 2px 8px rgba(0,0,0,0.12)', transition: 'transform 0.15s, box-shadow 0.15s' }}
+                  onMouseOver={e => { e.currentTarget.style.transform = 'translateY(-2px)'; e.currentTarget.style.boxShadow = '0 6px 16px rgba(0,0,0,0.18)'; }}
+                  onMouseOut={e => { e.currentTarget.style.transform = 'none'; e.currentTarget.style.boxShadow = '0 2px 8px rgba(0,0,0,0.12)'; }}>
+                  <div style={{ width: '100%', aspectRatio: '4 / 3', background: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
+                    <CapaEbook url={urlPublicaEbook(item.arquivo_path)} fallback={<FileText size={40} color="#dc2626" />} style={{ objectFit: 'contain' }} />
                   </div>
-                  <span style={{ fontSize: '0.82rem', fontWeight: 700, textAlign: 'center', lineHeight: 1.3 }}>{item.titulo}</span>
-                  <span style={{ display: 'flex', alignItems: 'center', gap: '0.3rem', fontSize: '0.75rem', color: '#64748b' }}><Eye size={12} /> Abrir</span>
+                  <div style={{ background: '#1e293b', color: '#fff', padding: '0.7rem 0.9rem 0.9rem' }}>
+                    <div style={{ fontSize: '0.9rem', fontWeight: 800, lineHeight: 1.3, marginBottom: '0.3rem' }}>{item.titulo}</div>
+                    <span style={{ display: 'flex', alignItems: 'center', gap: '0.3rem', fontSize: '0.75rem', color: '#cbd5e1' }}><Eye size={12} /> Abrir</span>
+                  </div>
                 </a>
               ))}
             </div>
