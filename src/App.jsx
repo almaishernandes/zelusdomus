@@ -87,6 +87,17 @@ const MOBILE_TABS = [
   { key: 'relatorios', label: 'Relatórios', icon: ClipboardList,  items: ['Reunião', 'Livro Caixa', 'Relatórios'], coordenadorOnly: true },
 ];
 
+// E-mail fictício de acesso ao app para servidores que não têm e-mail próprio:
+// primeiro nome (sem acento, minúsculo) + número de cadastro, ex.: "Mariana
+// Brusolati" cadastro 03 → mariana03@servidoresnoaltar.com.br
+function gerarEmailFicticio(nome, cadastro) {
+  const primeiroNome = (nome || '').trim().split(/\s+/)[0] || '';
+  const semAcento = primeiroNome.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
+  const cad = (cadastro || '').trim();
+  if (!semAcento || !cad) return '';
+  return `${semAcento}${cad}@servidoresnoaltar.com.br`;
+}
+
 function tokenizarOracao(texto) {
   const linhas = texto.split('\n').map(linha => linha.split(' ').filter(Boolean));
   const palavras = linhas.flat();
@@ -3011,6 +3022,17 @@ function CadastroServidorForm({ onBack, onSaved, editData, communities = [], ini
 
   const setF = (k, v) => setForm(p => ({ ...p, [k]: v }));
 
+  // Preenche o e-mail fictício automaticamente enquanto o coordenador digita
+  // nome/cadastro — mas para de mexer assim que o campo é editado manualmente
+  // (ex.: quando o servidor tem e-mail próprio).
+  const emailEditadoManualmente = useRef(!!editData?.email);
+  useEffect(() => {
+    if (emailEditadoManualmente.current) return;
+    const sugestao = gerarEmailFicticio(form.nome, form.cadastro);
+    if (sugestao) setF('email', sugestao);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [form.nome, form.cadastro]);
+
   const buscarCEP = async (cep, tipo) => {
     const cepLimpo = cep.replace(/\D/g, '');
     if (cepLimpo.length === 8) {
@@ -3135,9 +3157,9 @@ function CadastroServidorForm({ onBack, onSaved, editData, communities = [], ini
   const provisionarAcessoServidor = async (tiposSelecionados = []) => {
     const cadastro = form.cadastro.trim();
     // A maioria dos servidores (coroinhas, acólitos...) não tem e-mail próprio —
-    // nesse caso usa um e-mail fictício só para o login no app, baseado no
-    // número de cadastro, em vez de bloquear a criação do acesso.
-    const email = form.email.trim() || (cadastro ? `${cadastro}@servidoresnoaltar.com.br` : '');
+    // nesse caso usa um e-mail fictício só para o login no app (nome + cadastro),
+    // em vez de bloquear a criação do acesso.
+    const email = form.email.trim() || gerarEmailFicticio(form.nome, cadastro);
     if (!email || !cadastro) return;
     try {
       const NIVEL_AMPLO = ['monitor', 'cerimoniario', 'coordenador'];
@@ -3189,7 +3211,7 @@ function CadastroServidorForm({ onBack, onSaved, editData, communities = [], ini
       const { error: profErr } = await supabase.from(tabelaPerfil).insert(payloadPerfil);
       if (profErr) { alert('Login criado, mas houve erro ao vincular o perfil: ' + profErr.message); return; }
 
-      const avisoEmailFicticio = !form.email.trim() ? '\n(e-mail fictício, só para login no app — o servidor não precisa ter e-mail próprio)' : '';
+      const avisoEmailFicticio = !emailEditadoManualmente.current ? '\n(e-mail fictício, só para login no app — o servidor não precisa ter e-mail próprio)' : '';
       alert(`Login criado para ${form.nome.trim()}!\n\nE-mail: ${email}${avisoEmailFicticio}\nSenha temporária: ${senhaTemp}\n\nRepasse esses dados ao servidor. Ele pode trocar a senha depois em "Esqueci minha senha".`);
     } catch (err) {
       console.error('Erro ao provisionar acesso:', err);
@@ -3344,7 +3366,7 @@ function CadastroServidorForm({ onBack, onSaved, editData, communities = [], ini
             </div>
             <div className="form-group-inline" style={{ flex: '1' }}>
               <label style={{ color: '#1e3a8a' }}>E-mail de acesso:</label>
-              <input type="email" className="form-input" maxLength={40} style={{ background: 'rgba(255,255,255,0.8)' }} placeholder="Deixe em branco se não tiver e-mail" value={form.email} onChange={e => setF('email', e.target.value)} />
+              <input type="email" className="form-input" maxLength={40} style={{ background: 'rgba(255,255,255,0.8)' }} placeholder="Deixe em branco se não tiver e-mail" value={form.email} onChange={e => { emailEditadoManualmente.current = true; setF('email', e.target.value); }} />
             </div>
           </div>
         </div>
