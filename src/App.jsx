@@ -171,7 +171,12 @@ function AppContent() {
   const [prevMenu, setPrevMenu] = useState('Coroinhas');
   const [editingServer, setEditingServer] = useState(null);
   const [editingCommunity, setEditingCommunity] = useState(null);
-  const [isMobile, setIsMobile] = useState(() => window.matchMedia('(max-width: 768px)').matches);
+  const [isMobileDevice, setIsMobileDevice] = useState(() => window.matchMedia('(max-width: 768px)').matches);
+  // Quem não é coordenador (Coroinha/Acólito/Monitor/Cerimoniário) só tem acesso a
+  // Agenda/Calendário/Formações/Reuniões/Mensagens/Ajuda — para esse acesso restrito,
+  // a tela segue sempre o layout mobile (estilo Agilis), mesmo em navegador desktop.
+  const isMobile = isMobileDevice || !ehCoordenador;
+  const setIsMobile = setIsMobileDevice;
   const [mobileTab, setMobileTab] = useState('agenda');
   const [mobileSubView, setMobileSubView] = useState('lista');
   const [menuLateralAberto, setMenuLateralAberto] = useState(false);
