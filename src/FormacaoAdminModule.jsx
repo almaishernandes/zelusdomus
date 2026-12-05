@@ -112,32 +112,23 @@ export function FormacaoAdminModule() {
         ) : ebooks.length === 0 ? (
           <p style={{ color: '#94a3b8', fontSize: '0.85rem', textAlign: 'center', padding: '1.5rem' }}>Nenhum e-book/apostila importado ainda.</p>
         ) : (
-          <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.88rem' }}>
-            <thead>
-              <tr>
-                <th style={{ textAlign: 'left', borderBottom: '2px solid #1e293b', padding: '0.4rem 0.6rem', color: '#1e293b' }}>Título</th>
-                <th style={{ textAlign: 'left', borderBottom: '2px solid #1e293b', padding: '0.4rem 0.6rem', color: '#1e293b', width: '100px' }}>Tamanho</th>
-                <th style={{ borderBottom: '2px solid #1e293b', width: '130px' }}></th>
-              </tr>
-            </thead>
-            <tbody>
-              {ebooks.map((item, i) => (
-                <tr key={item.id} style={{ background: i % 2 === 0 ? '#fff' : '#f8fafc' }}>
-                  <td style={{ padding: '0.4rem 0.6rem', fontWeight: 600, color: '#1e293b' }}>
-                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem' }}><FileText size={14} color="#dc2626" /> {item.titulo}</span>
-                  </td>
-                  <td style={{ padding: '0.4rem 0.6rem', color: '#64748b' }}>{fmtTamanho(item.tamanho)}</td>
-                  <td style={{ padding: '0.4rem 0.6rem', textAlign: 'center' }}>
-                    <div style={{ display: 'flex', gap: '0.3rem', justifyContent: 'center' }}>
-                      <a href={urlPublicaEbook(item.arquivo_path)} target="_blank" rel="noopener noreferrer" title="Abrir" style={{ ...btn('#0ea5e9'), textDecoration: 'none' }}><Eye size={14} /></a>
-                      <button onClick={() => renomearEbook(item)} title="Renomear" style={btn('#3b82f6')}><Edit2 size={14} /></button>
-                      <button onClick={() => excluirEbook(item)} title="Excluir" style={btn('#dc2626')}><Trash2 size={14} /></button>
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(150px, 1fr))', gap: '0.8rem' }}>
+            {ebooks.map(item => (
+              <div key={item.id}
+                style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.5rem', padding: '1rem 0.6rem', background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: 10 }}>
+                <div style={{ width: 56, height: 72, background: '#fff', border: '1px solid #e2e8f0', borderRadius: 4, display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 1px 3px rgba(0,0,0,0.08)' }}>
+                  <FileText size={26} color="#dc2626" />
+                </div>
+                <span style={{ fontSize: '0.82rem', fontWeight: 700, textAlign: 'center', lineHeight: 1.3, color: '#1e293b' }}>{item.titulo}</span>
+                <span style={{ fontSize: '0.72rem', color: '#94a3b8' }}>{fmtTamanho(item.tamanho)}</span>
+                <div style={{ display: 'flex', gap: '0.3rem', justifyContent: 'center' }}>
+                  <a href={urlPublicaEbook(item.arquivo_path)} target="_blank" rel="noopener noreferrer" title="Abrir" style={{ ...btn('#0ea5e9'), textDecoration: 'none' }}><Eye size={14} /></a>
+                  <button onClick={() => renomearEbook(item)} title="Renomear" style={btn('#3b82f6')}><Edit2 size={14} /></button>
+                  <button onClick={() => excluirEbook(item)} title="Excluir" style={btn('#dc2626')}><Trash2 size={14} /></button>
+                </div>
+              </div>
+            ))}
+          </div>
         )}
       </div>
     </div>
