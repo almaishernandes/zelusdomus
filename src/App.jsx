@@ -462,7 +462,7 @@ function AppContent() {
   const novoBtnColor = MENU_COLORS[activeMenu] || null;
 
   return (
-    <div className="app-container">
+    <div className={isMobile ? 'app-container app-mobile' : 'app-container'}>
       <React.Suspense fallback={null}><ChamadaReuniao /></React.Suspense>
       {!ehCoordenador && perfil?.numero_cadastro && (
         <AvisoMensagensNaoLidas numeroCadastro={perfil.numero_cadastro} onAbrirCaixa={() => setActiveMenu('Mensagens')} />
@@ -473,7 +473,7 @@ function AppContent() {
           <h1 style={{ minWidth: isMobile ? 0 : '250px', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
             {isMobile && (
               <button onClick={() => setMenuLateralAberto(true)} aria-label="Abrir menu"
-                style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#1e293b', padding: '0.2rem', display: 'flex' }}>
+                style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#fff', padding: '0.2rem', display: 'flex' }}>
                 <Menu size={24} />
               </button>
             )}
@@ -496,9 +496,9 @@ function AppContent() {
                 {paroquiasSuporte.map(p => <option key={p.id} value={p.id}>⛪ {p.nome}</option>)}
               </select>
             ) : paroquiaNome && (
-              <span style={{ fontSize: '0.85rem', fontWeight: 700, color: '#1e293b' }}>⛪ {paroquiaNome}</span>
+              <span style={{ fontSize: '0.85rem', fontWeight: 700, color: isMobile ? '#fff' : '#1e293b' }}>⛪ {paroquiaNome}</span>
             )}
-            {perfil && <span style={{ fontSize: isMobile ? '0.78rem' : '0.85rem', color: '#64748b', width: isMobile ? '100%' : 'auto', order: isMobile ? 3 : 0 }}>
+            {perfil && <span style={{ fontSize: isMobile ? '0.78rem' : '0.85rem', color: isMobile ? '#94a3b8' : '#64748b', width: isMobile ? '100%' : 'auto', order: isMobile ? 3 : 0 }}>
               {ehCoordenador
                 ? `👤 ${perfil.full_name} — Coordenador`
                 : `👤 ${perfil.full_name} — ${(perfil.funcoes && perfil.funcoes.length) ? perfil.funcoes.map(t => TYPE_LABELS[t] || t).join(', ') : 'Servidor do Altar'}`}

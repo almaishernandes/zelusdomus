@@ -417,51 +417,91 @@ body {
   gap: 0.9rem;
 }
 
-/* ---- Responsivo: celular / telas estreitas ---- */
-@media (max-width: 768px) {
-  .header h1 {
-    font-size: 1.05rem;
-    min-width: 0 !important;
-  }
+/* ---- Layout mobile (celular, ou acesso restrito forçado a ver como celular) ----
+   Visual escuro inspirado no Agilis: cabeçalho em gradiente, fundo e barra de
+   abas escuros, destaque em verde-água. Aplicado via classe (.app-mobile),
+   não por media query, pois o acesso restrito usa esse layout mesmo em
+   telas largas (ver isMobile em App.jsx). */
+.app-mobile {
+  background: #0f172a;
+  min-height: 100vh;
+}
 
-  .header {
-    padding: 0.5rem 0.8rem;
-  }
+.app-mobile .header h1 {
+  font-size: 1.05rem;
+  min-width: 0 !important;
+  color: #fff;
+}
 
-  .bottom-tab-bar {
-    display: flex;
-    position: fixed;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    background: #ffffff;
-    border-top: 1px solid #e2e8f0;
-    box-shadow: 0 -2px 10px rgba(0,0,0,0.08);
-    z-index: 250;
-  }
+.app-mobile .header {
+  padding: 0.5rem 0.8rem;
+  background: linear-gradient(135deg, #0f766e 0%, #0f172a 100%);
+  border-bottom: 1px solid rgba(255,255,255,0.1);
+}
 
-  .main-content {
-    width: 100%;
-  }
+.app-mobile .header span,
+.app-mobile .header svg {
+  color: #fff;
+}
 
-  .grid-container {
-    padding: 0.5rem !important;
-  }
+.app-mobile .bottom-tab-bar {
+  display: flex;
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: #0f172a;
+  border-top: 1px solid rgba(255,255,255,0.1);
+  box-shadow: 0 -2px 10px rgba(0,0,0,0.3);
+  z-index: 250;
+}
 
-  table {
-    font-size: 0.8rem;
-  }
+.app-mobile .bottom-tab-item {
+  color: #64748b;
+}
 
-  .formacao-colunas {
-    grid-template-columns: 1fr !important;
-    min-height: auto !important;
-  }
+.app-mobile .bottom-tab-item.active {
+  color: #2dd4bf;
+}
 
-  .formacao-colunas > div {
-    max-height: 260px;
-  }
+.app-mobile .main-content {
+  width: 100%;
+}
 
-  .formacao-colunas > div:last-child {
-    max-height: none;
-  }
+.app-mobile .grid-container {
+  padding: 0.5rem !important;
+}
+
+.app-mobile table {
+  font-size: 0.8rem;
+}
+
+.app-mobile .formacao-colunas {
+  grid-template-columns: 1fr !important;
+  min-height: auto !important;
+}
+
+.app-mobile .formacao-colunas > div {
+  max-height: 260px;
+}
+
+.app-mobile .formacao-colunas > div:last-child {
+  max-height: none;
+}
+
+.app-mobile .mobile-content-topbar {
+  background: #1e293b;
+  border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+
+.app-mobile .sidebar-lateral-mobile {
+  background: #0f172a;
+}
+
+.app-mobile .sidebar-lateral-mobile-grupo-titulo {
+  color: #64748b;
+}
+
+.app-mobile .mobile-menu-list-title {
+  color: #fff;
 }
