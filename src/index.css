@@ -422,9 +422,32 @@ body {
    abas escuros, destaque em verde-água. Aplicado via classe (.app-mobile),
    não por media query, pois o acesso restrito usa esse layout mesmo em
    telas largas (ver isMobile em App.jsx). */
+body:has(.app-mobile) {
+  background: #000;
+}
+
 .app-mobile {
   background: #0f172a;
-  min-height: 100vh;
+  height: 100vh;
+  /* Mesmo em navegador desktop, exibe como um "celular" centralizado na tela
+     (como o Agilis/DSA), em vez de esticar a largura toda. O transform cria
+     um novo "containing block" para os filhos position:fixed (cabeçalho,
+     barra de abas, menu lateral), então eles ficam presos aos limites deste
+     cartão em vez do viewport inteiro. */
+  max-width: 480px;
+  margin: 0 auto;
+  position: relative;
+  transform: translateZ(0);
+  border-radius: 18px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  box-shadow: 0 0 50px rgba(0,0,0,0.6);
+}
+
+@media (max-width: 480px) {
+  .app-mobile {
+    border-radius: 0;
+  }
 }
 
 .app-mobile .header h1 {
